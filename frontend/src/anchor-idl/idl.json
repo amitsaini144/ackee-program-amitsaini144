@@ -1,0 +1,174 @@
+{
+    "address": "7QvbEk4UHKwWL9UwPT5aR6vPjUDdD4d8RZnjibdk4LwC",
+    "metadata": {
+      "name": "solana_instagram",
+      "version": "0.1.0",
+      "spec": "0.1.0",
+      "description": "Created with Anchor"
+    },
+    "instructions": [
+      {
+        "name": "initialize",
+        "discriminator": [
+          175,
+          175,
+          109,
+          31,
+          13,
+          152,
+          155,
+          237
+        ],
+        "accounts": [
+          {
+            "name": "user",
+            "writable": true,
+            "signer": true
+          },
+          {
+            "name": "profile",
+            "writable": true,
+            "pda": {
+              "seeds": [
+                {
+                  "kind": "const",
+                  "value": [
+                    112,
+                    114,
+                    111,
+                    102,
+                    105,
+                    108,
+                    101
+                  ]
+                },
+                {
+                  "kind": "account",
+                  "path": "user"
+                }
+              ]
+            }
+          },
+          {
+            "name": "system_program",
+            "address": "11111111111111111111111111111111"
+          }
+        ],
+        "args": [
+          {
+            "name": "handle",
+            "type": "string"
+          },
+          {
+            "name": "bio",
+            "type": "string"
+          },
+          {
+            "name": "avatar_uri",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "accounts": [
+      {
+        "name": "UserProfile",
+        "discriminator": [
+          32,
+          37,
+          119,
+          205,
+          179,
+          180,
+          13,
+          194
+        ]
+      }
+    ],
+    "errors": [
+      {
+        "code": 6000,
+        "name": "InvalidHandleLength",
+        "msg": "Invalid handle length"
+      },
+      {
+        "code": 6001,
+        "name": "InvalidBioLength",
+        "msg": "Invalid bio length"
+      },
+      {
+        "code": 6002,
+        "name": "InvalidAvatarUriLength",
+        "msg": "Invalid avatar uri length"
+      },
+      {
+        "code": 6003,
+        "name": "InvalidContentLength",
+        "msg": "Invalid content length"
+      },
+      {
+        "code": 6004,
+        "name": "InvalidMediaUriLength",
+        "msg": "Invalid media uri length"
+      },
+      {
+        "code": 6005,
+        "name": "InvalidReactionType",
+        "msg": "Invalid reaction type"
+      },
+      {
+        "code": 6006,
+        "name": "InvalidCommentLength",
+        "msg": "Invalid comment length"
+      },
+      {
+        "code": 6007,
+        "name": "InvalidFollowLength",
+        "msg": "Invalid follow length"
+      },
+      {
+        "code": 6008,
+        "name": "InvalidPostLength",
+        "msg": "Invalid post length"
+      },
+      {
+        "code": 6009,
+        "name": "ProfileAlreadyExists",
+        "msg": "Profile already exists"
+      }
+    ],
+    "types": [
+      {
+        "name": "UserProfile",
+        "type": {
+          "kind": "struct",
+          "fields": [
+            {
+              "name": "authority",
+              "type": "pubkey"
+            },
+            {
+              "name": "handle",
+              "type": "string"
+            },
+            {
+              "name": "bio",
+              "type": "string"
+            },
+            {
+              "name": "avatar_uri",
+              "type": "string"
+            },
+            {
+              "name": "created_at",
+              "type": "u64"
+            },
+            {
+              "name": "updated_at",
+              "type": "u64"
+            }
+          ]
+        }
+      }
+    ]
+  }
