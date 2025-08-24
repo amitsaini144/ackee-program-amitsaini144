@@ -1,9 +1,10 @@
 import { useState, useEffect, useMemo } from "react";
 import { useConnection, useAnchorWallet } from "@solana/wallet-adapter-react";
-import { PublicKey } from "@solana/web3.js";
+import { PublicKey, SystemProgram } from "@solana/web3.js";
 import { Program, AnchorProvider } from "@coral-xyz/anchor";
 import idl from "@/anchor-idl/idl.json";
 import { SolanaInstagram } from "@/anchor-idl/idl";
+import { getErrorMessage } from "@/lib/errors";
 
 export interface UserProfile {
   authority: PublicKey;
@@ -22,7 +23,7 @@ export function useUserProfile() {
   const [error, setError] = useState<string | null>(null);
 
   // Program ID from your Anchor.toml
-  const PROGRAM_ID = new PublicKey("7QvbEk4UHKwWL9UwPT5aR6vPjUDdD4d8RZnjibdk4LwC");
+  const PROGRAM_ID = new PublicKey("3qY3eNJXZpvcz6RKZ6HToyeneEKwJxQH6sxaCkbwebrB");
 
   // Create Anchor provider
   const provider = useMemo(() => {
@@ -45,7 +46,29 @@ export function useUserProfile() {
     return PublicKey.findProgramAddressSync([Buffer.from("profile"), wallet.publicKey.toBuffer()], PROGRAM_ID)[0];
   }, [wallet]);
 
-  // Fetch profile data
+  const updateProfile = async (handle: string, bio: string, avatarUri: string) => {
+    if (!program || !profilePda || !wallet) {
+      throw new Error("Program or profile PDA or wallet not available");
+    }
+
+    try {
+      const tx = await program.methods
+        .updateUserProfile(handle, bio, avatarUri)
+        .accounts({
+          user: wallet.publicKey,
+          profile: profilePda,
+          systemProgram: SystemProgram.programId,
+        }).rpc();
+
+      await fetchProfile();
+
+      return { success: true, tx };
+    } catch (err: any) {
+      const errorMessage = getErrorMessage(err.error?.errorCode?.code);
+      return { success: false, error: errorMessage };
+    }
+  }
+
   const fetchProfile = async () => {
     if (!program || !profilePda) return;
 
@@ -55,17 +78,17 @@ export function useUserProfile() {
     try {
       // Use the generated types from idl.ts
       const profileAccount = await program.account.userProfile.fetch(profilePda);
-      
+
       // Convert the account data to our interface format
       const userProfile: UserProfile = {
         authority: profileAccount.authority,
         handle: profileAccount.handle,
         bio: profileAccount.bio,
-        avatarUri: profileAccount.avatarUri, // This should match the IDL field name
-        createdAt: profileAccount.createdAt.toNumber(), // This should match the IDL field name
-        updatedAt: profileAccount.updatedAt.toNumber(), // This should match the IDL field name
+        avatarUri: profileAccount.avatarUri,
+        createdAt: profileAccount.createdAt.toNumber(),
+        updatedAt: profileAccount.updatedAt.toNumber(),
       };
-      
+
       setProfile(userProfile);
     } catch (err: any) {
       if (err.message.includes("Account does not exist")) {
@@ -79,7 +102,6 @@ export function useUserProfile() {
     }
   };
 
-  // Fetch profile when wallet or program changes
   useEffect(() => {
     if (wallet && program && profilePda) {
       fetchProfile();
@@ -90,6 +112,7 @@ export function useUserProfile() {
 
   return {
     profile,
+    updateProfile,
     isLoading,
     error,
     profilePda,

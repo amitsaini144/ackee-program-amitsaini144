@@ -5,9 +5,10 @@ import { useUserProfile } from "@/components/hooks/useUserProfile";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { UploadButton } from "@/utils/uploadthing";
+import { EditProfileDialog } from "@/components/EditProfileDialog";
 
 export function FullProfile() {
-    const { profile, isLoading, error, refetch } = useUserProfile();
+    const { profile, updateProfile, isLoading, error, refetch } = useUserProfile();
 
     if (isLoading) {
         return (
@@ -62,13 +63,11 @@ export function FullProfile() {
                     <div className="flex-1">
                         <div className="flex items-center space-x-4 mb-4">
                             <h1 className="text-3xl font-bold">@{profile.handle}</h1>
-                            <Button 
-                                variant="outline" 
-                                size="sm"
-                                onClick={() => toast.info("Edit profile coming soon!")}
-                            >
-                                Edit Profile
-                            </Button>
+                            <EditProfileDialog
+                                profile={profile}
+                                updateProfile={updateProfile}
+                                refetch={refetch}
+                            />
                         </div>
                         <p className="text-lg text-muted-foreground mb-2">{profile.bio}</p>
                         <div className="flex space-x-6 text-sm text-muted-foreground">
@@ -104,7 +103,7 @@ export function FullProfile() {
                             content={{
                                 button: "➕"
                             }}
-                            
+
                         />
                     </div>
                 </div>
