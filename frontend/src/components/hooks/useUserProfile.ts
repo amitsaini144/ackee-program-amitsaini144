@@ -37,7 +37,7 @@ export function useUserProfile() {
   // Create program instance
   const program = useMemo(() => {
     if (!provider) return null;
-    return new Program(idl as SolanaInstagram, provider);
+    return new Program<SolanaInstagram>(idl as SolanaInstagram, provider);
   }, [provider]);
 
   // Derive PDA for profile
@@ -51,14 +51,14 @@ export function useUserProfile() {
       throw new Error("Program or profile PDA or wallet not available");
     }
 
-    try {
-      const tx = await program.methods
-        .updateUserProfile(handle, bio, avatarUri)
-        .accounts({
-          user: wallet.publicKey,
-          profile: profilePda,
-          systemProgram: SystemProgram.programId,
-        }).rpc();
+      try {
+        const tx = await program.methods
+          .updateUserProfile(handle, bio, avatarUri)
+          .accounts({
+            user: wallet.publicKey,
+            // profile: profilePda,
+            // systemProgram: SystemProgram.programId,
+          }).rpc();
 
       await fetchProfile();
 

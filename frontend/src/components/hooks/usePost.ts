@@ -43,7 +43,7 @@ export function usePost() {
     // Create program instance
     const program = useMemo(() => {
         if (!provider) return null;
-        return new Program(idl as SolanaInstagram, provider);
+        return new Program<SolanaInstagram>(idl as SolanaInstagram, provider);
     }, [provider]);
 
     // Derive PDA for post (utility function)
@@ -78,7 +78,7 @@ export function usePost() {
                 .accounts({
                     creator: wallet.publicKey,
                     post: postPda,
-                    systemProgram: SystemProgram.programId,
+                    // system_program: SystemProgram.programId,
                 })
                 .rpc();
 
