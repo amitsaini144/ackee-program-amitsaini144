@@ -1,18 +1,19 @@
 [toolchain]
-package_manager = "yarn"
+anchor_version = "0.31.1"
+solana_version = "2.2.12"
 
 [features]
 resolution = true
 skip-lint = false
 
-[programs.localnet]
-solana_instagram = "7QvbEk4UHKwWL9UwPT5aR6vPjUDdD4d8RZnjibdk4LwC"
+[programs.devnet]
+solana_instagram = "3qY3eNJXZpvcz6RKZ6HToyeneEKwJxQH6sxaCkbwebrB"
 
 [registry]
 url = "https://api.apr.dev"
 
 [provider]
-cluster = "Localnet"
+cluster = "Devnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]

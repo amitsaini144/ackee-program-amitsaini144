@@ -9,7 +9,7 @@ pub mod errors;
 pub mod states;
 pub mod instructions;
 
-declare_id!("7QvbEk4UHKwWL9UwPT5aR6vPjUDdD4d8RZnjibdk4LwC");
+declare_id!("3qY3eNJXZpvcz6RKZ6HToyeneEKwJxQH6sxaCkbwebrB");
 
 #[program]
 pub mod solana_instagram {

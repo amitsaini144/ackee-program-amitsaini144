@@ -36,7 +36,7 @@ pub struct AddPost<'info> {
         seeds = [
             b"post",
             creator.key().as_ref(),
-            {&hash(media_uri.as_bytes()).to_bytes()}
+            &hash(media_uri.as_bytes()).to_bytes()[..4]
         ],
         bump,
     )]
