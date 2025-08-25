@@ -29,6 +29,7 @@ export function usePost() {
     const [post, setPost] = useState<Post | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [posts, setPosts] = useState([]);
 
     const PROGRAM_ID = new PublicKey("3qY3eNJXZpvcz6RKZ6HToyeneEKwJxQH6sxaCkbwebrB");
 
@@ -62,9 +63,6 @@ export function usePost() {
             throw new Error("Program or wallet not available");
         }
 
-        setIsLoading(true);
-        setError(null);
-
         try {
             // Derive PDA for post
             const postPda = derivePostPda(mediaUri);
@@ -86,19 +84,19 @@ export function usePost() {
         } catch (err: any) {
             const errorMessage = getErrorMessage(err.error?.errorCode?.code);
             return { success: false, error: errorMessage };
-        } finally {
-            setIsLoading(false);
         }
     };
 
     // Fetch post data by PDA
-    const fetchPost = async (postPda: PublicKey) => {
+    const fetchPost = async (mediaUri: string) => {
         if (!program) return;
 
-        setIsLoading(true);
-        setError(null);
-
         try {
+            const postPda = derivePostPda(mediaUri);
+            if (!postPda) {
+                throw new Error("Failed to derive post PDA");
+            }
+
             const postAccount = await program.account.post.fetch(postPda);
 
             // Convert the account data to our interface format
@@ -121,31 +119,31 @@ export function usePost() {
             setPost(userPost);
             return userPost;
         } catch (err: any) {
-            if (err.message.includes("Account does not exist")) {
-                setPost(null);
-                return null;
-            } else {
-                const errorMessage = err.message || "Failed to fetch post";
-                setError(errorMessage);
-                console.error("Error fetching post:", err);
-                throw err;
-            }
-        } finally {
-            setIsLoading(false);
+            const errorMessage = getErrorMessage(err.error?.errorCode?.code);
+            return { success: false, error: errorMessage };
         }
     };
 
-    const clearError = () => {
-        setPost(null);
+    const fetchAllPosts = async () => {
+        if (!program) return;
+
+        try {
+            const posts = await program.account.post.all();
+            setPosts(posts as unknown as any);
+        } catch (err: any) {
+            const errorMessage = getErrorMessage(err.error?.errorCode?.code);
+            setError(errorMessage);
+        }
     }
 
     return {
         post,
+        posts,
         isLoading,
         error,
         createPost,
         fetchPost,
         derivePostPda,
-        clearError,
+        refetchAllPosts:fetchAllPosts,
     };
 }

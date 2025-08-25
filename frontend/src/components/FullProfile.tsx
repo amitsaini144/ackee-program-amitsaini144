@@ -1,14 +1,25 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useUserProfile } from "@/components/hooks/useUserProfile";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { UploadButton } from "@/utils/uploadthing";
 import { EditProfileDialog } from "@/components/EditProfileDialog";
+import { CreatePostDialog } from "@/components/CreatePostDialog";
+import { usePost } from "./hooks/usePost";
+import { Post } from "./hooks/usePost";
 
 export function FullProfile() {
     const { profile, updateProfile, isLoading, error, refetch } = useUserProfile();
+    const { posts, refetchAllPosts } = usePost();
+
+    useEffect(() => {
+        const posts = async () => {
+            await refetchAllPosts();
+        }
+        posts();
+    }, [profile]);
 
     if (isLoading) {
         return (
@@ -33,13 +44,20 @@ export function FullProfile() {
     }
 
     if (!profile) {
-        return null;
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen pt-20">
+                <div className="text-center">
+                    <h1 className="text-4xl font-bold mb-4">Create your profile</h1>
+                    <p className="text-muted-foreground mb-4">You need to create your profile to start using the app</p>
+                </div>
+            </div>
+        );
     }
 
     return (
-        <div className="min-h-screen pt-20">
+        <div className="min-h-screen pt-6">
             {/* Profile Header Section */}
-            <div className="max-w-4xl mx-auto p-6">
+            <div className="max-w-4xl mx-auto px-2 py-10 md:p-6">
                 <div className="flex items-start space-x-6 mb-8">
                     {/* Profile Photo */}
                     <div className="flex-shrink-0">
@@ -78,34 +96,26 @@ export function FullProfile() {
                 </div>
 
                 {/* Divider */}
-                <div className="border-t border-border mb-8"></div>
+                <div className="border-t border-border "></div>
 
                 {/* Posts Section */}
                 <div className="mb-8">
-                    <h2 className="text-2xl font-bold mb-6">Posts</h2>
+                    {posts.length > 0 && <div className="flex items-center justify-end my-2"><CreatePostDialog refetchAllPosts={refetchAllPosts} /></div>}
 
-                    {/* Posts Grid - Currently Empty */}
-                    <div className="text-center py-12">
-                        <h3 className="text-xl font-semibold mb-2">No posts yet</h3>
-                        <UploadButton
-                            endpoint="imageUploader"
-                            onClientUploadComplete={(res) => {
-                                console.log("Files: ", res);
-                                toast.success("First post uploaded!");
-                                // TODO: Save post to blockchain
-                            }}
-                            onUploadError={(error: Error) => {
-                                toast.error(`Upload failed: ${error.message}`);
-                            }}
-                            appearance={{
-                                button: "bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-4  font-medium dark:bg-primary/90 dark:hover:bg-primary/80 dark:text-primary-foreground"
-                            }}
-                            content={{
-                                button: "➕"
-                            }}
-
-                        />
-                    </div>
+                    {posts.length > 0 ? (
+                        <div className="grid grid-cols-3 gap-px">
+                            {posts.map((post: any) => (
+                                <div key={post.account.mediaUri} className="flex flex-col">
+                                    <img src={post.account.mediaUri} alt="Post" className="w-80 h-60 object-cover" />
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <>
+                            <h3 className="text-xl font-semibold mb-2">No posts yet</h3>
+                            <CreatePostDialog refetchAllPosts={refetchAllPosts} />
+                        </>
+                    )}
                 </div>
             </div>
         </div>

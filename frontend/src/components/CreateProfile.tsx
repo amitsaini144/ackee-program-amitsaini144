@@ -154,7 +154,6 @@ export function CreateProfile() {
           <UploadButton
             endpoint="imageUploader"
             onClientUploadComplete={(res) => {
-              console.log("Files: ", res[0].ufsUrl);
               setAvatarUri(res[0].ufsUrl);
               toast.success("Upload Completed");
             }}

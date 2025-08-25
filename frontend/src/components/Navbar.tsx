@@ -13,12 +13,12 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="fixed top-0 z-40 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="fixed top-0 z-40 w-full">
       <div className="w-full max-w-screen-2xl mx-auto flex h-14 items-center px-4 md:px-6">
         <div className="mr-4 flex">
-          <Link href="/" className="mr-6 flex items-center space-x-2">
-            <Instagram className="h-5 w-5" />
-            <span className="font-medium bg-gradient-to-tr from-yellow-300 via-pink-500 to-indigo-600 bg-clip-text text-transparent">
+          <Link href="/" className="mr-6 flex items-center space-x-2 px-2 py-2 md:px-0 md:py-0">
+            <Instagram className="hidden md:block h-5 w-5 flex-shrink-0" />
+            <span className="font-medium bg-gradient-to-tr from-yellow-300 via-pink-500 to-indigo-600 bg-clip-text text-transparent hidden lg:block">
               Solagram
             </span>
           </Link>

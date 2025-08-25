@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/provider/ThemeProvider";
 import WalletProvider from "@/components/provider/WalletProvider";
 import { Navbar } from "@/components/Navbar";
 import { Toaster } from "@/components/ui/sonner"
+import { Layout } from "@/components/Layout";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,18 +32,20 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <WalletProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <WalletProvider>
             <Navbar />
-            {children}
-            <Toaster richColors/>
-          </ThemeProvider>
-        </WalletProvider>
+            <Layout>
+              {children}
+            </Layout>
+            <Toaster richColors />
+          </WalletProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
