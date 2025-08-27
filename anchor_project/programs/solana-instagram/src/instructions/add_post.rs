@@ -36,10 +36,12 @@ pub struct AddPost<'info> {
         seeds = [
             b"post",
             creator.key().as_ref(),
-            &hash(media_uri.as_bytes()).to_bytes()[..4]
+            &hash(media_uri.as_bytes()).to_bytes()[..4],
+            profile.key().as_ref()
         ],
         bump,
     )]
     pub post: Account<'info, Post>,
+    pub profile: Account<'info, UserProfile>,
     pub system_program: Program<'info, System>,
 }

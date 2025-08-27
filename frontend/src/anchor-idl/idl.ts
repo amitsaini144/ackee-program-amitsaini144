@@ -74,6 +74,9 @@ export type SolanaInstagram = {
           "writable": true
         },
         {
+          "name": "profile"
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }

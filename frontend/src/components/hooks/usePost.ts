@@ -6,6 +6,7 @@ import idl from "@/anchor-idl/idl.json";
 import { SolanaInstagram } from "@/anchor-idl/idl";
 import crypto from "crypto";
 import { getErrorMessage } from "@/lib/errors";
+import { useUserProfile } from "./useUserProfile";
 
 export interface Post {
     creator: PublicKey,
@@ -30,6 +31,7 @@ export function usePost() {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [posts, setPosts] = useState([]);
+    const { profilePda } = useUserProfile();
 
     const PROGRAM_ID = new PublicKey("3qY3eNJXZpvcz6RKZ6HToyeneEKwJxQH6sxaCkbwebrB");
 
@@ -48,24 +50,25 @@ export function usePost() {
     }, [provider]);
 
     // Derive PDA for post (utility function)
-    const derivePostPda = (mediaUri: string): PublicKey | null => {
+    const derivePostPda = (mediaUri: string, profilePda: PublicKey): PublicKey | null => {
         if (!wallet) return null;
         return PublicKey.findProgramAddressSync([
             Buffer.from("post"),
             wallet.publicKey.toBuffer(),
-            crypto.createHash('sha256').update(Buffer.from(mediaUri, 'utf8')).digest().slice(0, 4)
+            crypto.createHash('sha256').update(Buffer.from(mediaUri, 'utf8')).digest().slice(0, 4),
+            profilePda.toBuffer()
         ], PROGRAM_ID)[0];
     };
 
     // Create post function
     const createPost = async (mediaUri: string, content: string) => {
-        if (!program || !wallet) {
+        if (!program || !wallet || !profilePda) {
             throw new Error("Program or wallet not available");
         }
 
         try {
             // Derive PDA for post
-            const postPda = derivePostPda(mediaUri);
+            const postPda = derivePostPda(mediaUri, profilePda);
             if (!postPda) {
                 throw new Error("Failed to derive post PDA");
             }
@@ -76,6 +79,7 @@ export function usePost() {
                 .accounts({
                     creator: wallet.publicKey,
                     post: postPda,
+                    profile: profilePda,
                     // system_program: SystemProgram.programId,
                 })
                 .rpc();
@@ -89,10 +93,10 @@ export function usePost() {
 
     // Fetch post data by PDA
     const fetchPost = async (mediaUri: string) => {
-        if (!program) return;
+        if (!program || !profilePda) return;
 
         try {
-            const postPda = derivePostPda(mediaUri);
+            const postPda = derivePostPda(mediaUri, profilePda);
             if (!postPda) {
                 throw new Error("Failed to derive post PDA");
             }
@@ -125,10 +129,17 @@ export function usePost() {
     };
 
     const fetchAllPosts = async () => {
-        if (!program) return;
+        if (!program || !wallet) return;
 
         try {
-            const posts = await program.account.post.all();
+            const posts = await program.account.post.all([
+                {
+                    memcmp: {
+                        offset: 8,
+                        bytes: wallet?.publicKey.toBase58()
+                    }
+                }
+            ]);
             setPosts(posts as unknown as any);
         } catch (err: any) {
             const errorMessage = getErrorMessage(err.error?.errorCode?.code);

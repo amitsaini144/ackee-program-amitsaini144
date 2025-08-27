@@ -1,79 +1,79 @@
 # Project Description
 
-**Deployed Frontend URL:** [TODO: Link to your deployed frontend]
+**Deployed Frontend URL:** https://program-amitsaini144-7s5b.vercel.app/
 
-**Solana Program ID:** [TODO: Your deployed program's public key]
+**Solana Program ID:** 3qY3eNJXZpvcz6RKZ6HToyeneEKwJxQH6sxaCkbwebrB
 
 ## Project Overview
 
 ### Description
-[TODO: Provide a comprehensive description of your dApp. Explain what it does. Be detailed about the core functionality.]
+A social media Dapp like instagram where user can create and upadate profile PDA, and create PDAs posts. 
 
 ### Key Features
-[TODO: List the main features of your dApp. Be specific about what users can do.]
-
-- Feature 1: [Description]
-- Feature 2: [Description]
-- ...
+- **Create Profile**: User can create Profile PDA with their wallet
+- **Update Profile**: User can edit their profile handle, bio, image
+- **Create Post**: User can create posts with their accounts
   
 ### How to Use the dApp
-[TODO: Provide step-by-step instructions for users to interact with your dApp]
-
 1. **Connect Wallet**
-2. **Main Action 1:** [Step-by-step instructions]
-3. **Main Action 2:** [Step-by-step instructions]
-4. ...
+2. **Create Profile**: Enter handle name, bio and upload image and save to create profile
+3. **Edit Profile**: Use "Edit Profile" button and enter new values to upad the profile
+4. **Create Post**: click on "+ Post" button to create a post.
 
 ## Program Architecture
-[TODO: Describe your Solana program's architecture. Explain the main instructions, account structures, and data flow.]
+The Dapp with a unique profile with a user account and posts related to it.
 
 ### PDA Usage
-[TODO: Explain how you implemented Program Derived Addresses (PDAs) in your project. What seeds do you use and why?]
+For profile used [b"profile", user.key().as_ref()] as seeds as user is unique to single profile and post used [b"post", creator.key().as_ref(), &hash(media_uri.as_bytes()).to_bytes()[..4]] as a user profile can make multiple posts so media url hash to give a uniqueness.
 
 **PDAs Used:**
-- PDA 1: [Purpose and description]
-- PDA 2: [Purpose and description]
+- User PDA: seeds [b"profile", user.key().as_ref()] for only profile per account.
+- Post PDA: seeds [b"post", creator.key().as_ref(), &hash(media_uri.as_bytes()).to_bytes()[..4]] for multiple posts.
 
 ### Program Instructions
-[TODO: List and describe all the instructions in your Solana program]
-
 **Instructions Implemented:**
-- Instruction 1: [Description of what it does]
-- Instruction 2: [Description of what it does]
-- ...
+- **Initialize Profile**: Create a unique profile for a account with handle name, bio, image uri and default values.
+- **Update Profile**: Simply updates the profile handle, bio and image uri.
+- **Add post**: Creates a PDA account that holds the content and media uri for profiles account.
 
 ### Account Structure
-[TODO: Describe your main account structures and their purposes]
-
 ```rust
-// Example account structure (replace with your actual structs)
-#[account]
-pub struct YourAccountName {
-    // Describe each field
+pub struct UserProfile {
+    pub authority: Pubkey,
+    #[max_len(MAX_HANDLE_LENGTH)]
+    pub handle: String,
+    #[max_len(MAX_BIO_LENGTH)]
+    pub bio: String,
+    #[max_len(MAX_URI_LENGTH)]
+    pub avatar_uri: String,
+    pub follower_count: u64,
+    pub following_count: u64,
+    pub created_at: u64,
+    pub updated_at: u64,
 }
 ```
 
 ## Testing
 
 ### Test Coverage
-[TODO: Describe your testing approach and what scenarios you covered]
+Tested the happy tests of creation of profile and posts and unhappy tests with invalid values.
 
 **Happy Path Tests:**
-- Test 1: [Description]
-- Test 2: [Description]
-- ...
+- **Create Profile**: Create a user profile with a keypair user and vaild inputs
+- **Update Profile**: Updates the user profile handle, bio and image uri
+- **Create Post**: Create post with vaild input vales
 
 **Unhappy Path Tests:**
-- Test 1: [Description of error scenario]
-- Test 2: [Description of error scenario]
-- ...
+- **Create Multiple profile**: Failed while trying to create another profile of already present user account.
+- **Invaild Update Profile**: Failed while upadting invaild inputs values lengths.
+- **Invaild Post Creation** :Failed to create post with invalid inputs value lengths.
 
 ### Running Tests
 ```bash
-# Commands to run your tests
+yarn install
 anchor test
 ```
 
 ### Additional Notes for Evaluators
 
-[TODO: Add any specific notes or context that would help evaluators understand your project better]
+I created more instruction than mentioned above but unable to completely test them and implement in the  frontend so mentioned only those which are completed. As it was my first full solana project so faced some issues and didn't manage time properly but will complete this Dapp even after the deadline because this is fun and learnd a lot.

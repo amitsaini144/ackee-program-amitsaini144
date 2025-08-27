@@ -9,6 +9,7 @@ import { EditProfileDialog } from "@/components/EditProfileDialog";
 import { CreatePostDialog } from "@/components/CreatePostDialog";
 import { usePost } from "./hooks/usePost";
 import { Post } from "./hooks/usePost";
+import { CreateProfile } from "./CreateProfile";
 
 export function FullProfile() {
     const { profile, updateProfile, isLoading, error, refetch } = useUserProfile();
@@ -49,6 +50,7 @@ export function FullProfile() {
                 <div className="text-center">
                     <h1 className="text-4xl font-bold mb-4">Create your profile</h1>
                     <p className="text-muted-foreground mb-4">You need to create your profile to start using the app</p>
+                    <CreateProfile />
                 </div>
             </div>
         );
