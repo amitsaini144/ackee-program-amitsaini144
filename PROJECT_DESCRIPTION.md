@@ -24,11 +24,11 @@ A social media Dapp like instagram where user can create and upadate profile PDA
 The Dapp with a unique profile with a user account and posts related to it.
 
 ### PDA Usage
-For profile used [b"profile", user.key().as_ref()] as seeds as user is unique to single profile and post used [b"post", creator.key().as_ref(), &hash(media_uri.as_bytes()).to_bytes()[..4]] as a user profile can make multiple posts so media url hash to give a uniqueness.
+For profile used [b"profile", user.key().as_ref()] as seeds as user is unique to single profile and post used [b"post", creator.key().as_ref(), &hash(media_uri.as_bytes()).to_bytes()[..4], profile.key().as_ref()] as a user profile can make multiple posts so media url hash to give a uniqueness.
 
 **PDAs Used:**
 - User PDA: seeds [b"profile", user.key().as_ref()] for only profile per account.
-- Post PDA: seeds [b"post", creator.key().as_ref(), &hash(media_uri.as_bytes()).to_bytes()[..4]] for multiple posts.
+- Post PDA: seeds [b"post", creator.key().as_ref(), &hash(media_uri.as_bytes()).to_bytes()[..4], profile.key().as_ref()] for multiple posts.
 
 ### Program Instructions
 **Instructions Implemented:**
