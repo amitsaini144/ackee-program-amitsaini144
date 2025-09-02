@@ -26,5 +26,7 @@ pub enum InstagramError {
     #[msg("No fields to update")]
     NoFieldsToUpdate,
     #[msg("Cannot follow self")]
-    CannotFollowSelf
+    CannotFollowSelf,
+    #[msg("Unauthorized")]
+    Unauthorized,
 }

@@ -7,7 +7,7 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-solana_instagram = "3qY3eNJXZpvcz6RKZ6HToyeneEKwJxQH6sxaCkbwebrB"
+solana_instagram = "o7WMnMvBfhf21mXMeoi2yAdmfiCsEaKGZE3DHT1E1qF"
 
 [registry]
 url = "https://api.apr.dev"

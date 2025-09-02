@@ -22,7 +22,7 @@ export function CreateProfile() {
   const [isLoading, setIsLoading] = useState(false);
 
   // Program ID from your Anchor.toml
-  const PROGRAM_ID = new PublicKey("3qY3eNJXZpvcz6RKZ6HToyeneEKwJxQH6sxaCkbwebrB");
+  const PROGRAM_ID = new PublicKey("o7WMnMvBfhf21mXMeoi2yAdmfiCsEaKGZE3DHT1E1qF");
 
   // Create Anchor provider
   const provider = useMemo(() => {

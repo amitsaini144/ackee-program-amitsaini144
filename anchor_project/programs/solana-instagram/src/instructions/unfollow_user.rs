@@ -24,7 +24,6 @@ pub fn unfollow_user(ctx: Context<UnfollowUser>) -> Result<()> {
 pub struct UnfollowUser<'info> {
     #[account(mut)]
     pub follower: Signer<'info>,
-    
     #[account(
         mut,
         close = follower,
@@ -33,13 +32,11 @@ pub struct UnfollowUser<'info> {
         constraint = follow.follower == follower.key()
     )]
     pub follow: Account<'info, Follow>,
-    
     #[account(
         mut,
         constraint = follower_profile.authority == follower.key()
     )]
     pub follower_profile: Account<'info, UserProfile>,
-    
     #[account(mut)]
     pub following_profile: Account<'info, UserProfile>,
 }

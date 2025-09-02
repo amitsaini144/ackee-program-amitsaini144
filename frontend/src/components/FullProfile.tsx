@@ -10,10 +10,19 @@ import { CreatePostDialog } from "@/components/CreatePostDialog";
 import { usePost } from "./hooks/usePost";
 import { Post } from "./hooks/usePost";
 import { CreateProfile } from "./CreateProfile";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { MoreHorizontal, Trash2 } from "lucide-react";
 
 export function FullProfile() {
     const { profile, updateProfile, isLoading, error, refetch } = useUserProfile();
-    const { posts, refetchAllPosts } = usePost();
+    const { posts, refetchAllPosts, deletePost } = usePost();
 
     useEffect(() => {
         const posts = async () => {
@@ -54,6 +63,16 @@ export function FullProfile() {
                 </div>
             </div>
         );
+    }
+
+    const handleDeletePost = async (mediaUri: string) => {
+        const result = await deletePost(mediaUri);
+        if (!result?.success) {
+            toast.error(result?.error || "Failed to delete post");
+            return;
+        }
+        toast.success("Post deleted successfully!");
+        await refetchAllPosts();
     }
 
     return (
@@ -107,8 +126,30 @@ export function FullProfile() {
                     {posts.length > 0 ? (
                         <div className="grid grid-cols-3 gap-px">
                             {posts.map((post: any) => (
-                                <div key={post.account.mediaUri} className="flex flex-col">
+                                <div key={post.account.mediaUri} className="relative group">
                                     <img src={post.account.mediaUri} alt="Post" className="w-80 h-60 object-cover" />
+                                    <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button
+                                                    variant="secondary"
+                                                    size="icon"
+                                                    className="h-8 w-8 bg-black/50 hover:bg-black/70 text-white border-0"
+                                                >
+                                                    <MoreHorizontal className="h-4 w-4" />
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end" className="min-w-[100px] w-auto">
+                                                <DropdownMenuItem
+                                                    onClick={() => handleDeletePost(post.account.mediaUri)}
+                                                    className="text-destructive focus:text-destructive"
+                                                >
+                                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                                    Delete
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </div>
                                 </div>
                             ))}
                         </div>

@@ -37,24 +37,24 @@ pub fn follow_user(ctx: Context<FollowUser>) -> Result<()> {
 pub struct FollowUser<'info> {
     #[account(mut)]
     pub follower: Signer<'info>,
-    
     #[account(
         init,
         payer = follower,
         space = 8 + Follow::INIT_SPACE,
-        seeds = [b"follow", follower.key().as_ref(), following_profile.authority.as_ref()],
+        seeds = [
+            b"follow",
+            follower.key().as_ref(),
+            following_profile.authority.as_ref()
+        ],
         bump,
     )]
     pub follow: Account<'info, Follow>,
-    
     #[account(
         mut,
         constraint = follower_profile.authority == follower.key()
     )]
     pub follower_profile: Account<'info, UserProfile>,
-    
     #[account(mut)]
     pub following_profile: Account<'info, UserProfile>,
-    
     pub system_program: Program<'info, System>,
 }

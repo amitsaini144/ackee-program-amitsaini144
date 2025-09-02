@@ -9,6 +9,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { useUserProfile } from "./useUserProfile";
 
 export interface Post {
+    profile: PublicKey,
     creator: PublicKey,
     content: string,
     media_uri: string,
@@ -31,9 +32,10 @@ export function usePost() {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [posts, setPosts] = useState([]);
+    const [allPosts, setAllPosts] = useState([]);
     const { profilePda } = useUserProfile();
 
-    const PROGRAM_ID = new PublicKey("3qY3eNJXZpvcz6RKZ6HToyeneEKwJxQH6sxaCkbwebrB");
+    const PROGRAM_ID = new PublicKey("o7WMnMvBfhf21mXMeoi2yAdmfiCsEaKGZE3DHT1E1qF");
 
     const provider = useMemo(() => {
         if (!wallet) return null;
@@ -105,6 +107,7 @@ export function usePost() {
 
             // Convert the account data to our interface format
             const userPost: Post = {
+                profile: postAccount.profile,
                 creator: postAccount.creator,
                 content: postAccount.content,
                 media_uri: postAccount.mediaUri,
@@ -128,33 +131,75 @@ export function usePost() {
         }
     };
 
-    const fetchAllPosts = async () => {
-        if (!program || !wallet) return;
+    const fetchAllUserPosts = async () => {
+        if (!program || !wallet || !profilePda) return;
 
         try {
-            const posts = await program.account.post.all([
+            const userPosts = await program.account.post.all([
                 {
                     memcmp: {
                         offset: 8,
-                        bytes: wallet?.publicKey.toBase58()
+                        bytes: profilePda.toBase58()
                     }
                 }
             ]);
-            setPosts(posts as unknown as any);
+            setPosts(userPosts as unknown as any);
         } catch (err: any) {
             const errorMessage = getErrorMessage(err.error?.errorCode?.code);
             setError(errorMessage);
         }
     }
 
+    const fetchAllPosts = async () => {
+        if (!program || !wallet) {
+            return;
+        }
+
+        try {
+            const allPostsResponse = await program.account.post.all();
+
+            setAllPosts(allPostsResponse as unknown as any);
+        } catch (err: any) {
+            console.error("Error fetching posts:", err);
+        }
+    }
+
+
+    const deletePost = async (mediaUri: string) => {
+        if (!program || !wallet || !profilePda) return;
+
+        const postPda = derivePostPda(mediaUri, profilePda);
+        if (!postPda) {
+            throw new Error("Failed to derive post PDA");
+        }
+
+        try {
+            const tx = await program.methods
+                .deleteUserPost()
+                .accounts({
+                    creator: wallet?.publicKey,
+                    post: postPda,
+                })
+                .rpc();
+            return { success: true, tx };
+        } catch (err: any) {
+            const errorMessage = getErrorMessage(err.error?.errorCode?.code);
+            console.log("errorMessage", errorMessage);
+            return { success: false, error: errorMessage };
+        }
+    }
+
     return {
         post,
         posts,
+        allPosts,
         isLoading,
         error,
         createPost,
         fetchPost,
         derivePostPda,
-        refetchAllPosts:fetchAllPosts,
+        refetchAllPosts: fetchAllUserPosts,
+        deletePost,
+        fetchAllPosts,
     };
 }

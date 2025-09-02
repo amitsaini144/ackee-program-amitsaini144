@@ -1,8 +1,8 @@
 pub use profile::*;
 pub mod profile;
 
-pub use add_post::*;
-pub mod add_post;
+pub use post::*;
+pub mod post;
 
 pub use add_comment::*;
 pub mod add_comment;

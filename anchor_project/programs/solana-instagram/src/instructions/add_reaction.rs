@@ -1,19 +1,10 @@
 use anchor_lang::prelude::*;
 
 use crate::states::*;
-use crate::errors::InstagramError;
 use crate::states::ReactionType;
 
 
-
 pub fn add_reaction(ctx: Context<AddReaction>, reaction_type: ReactionType) -> Result<()> {
-    require!(reaction_type != ReactionType::Like, InstagramError::InvalidReactionType);
-    require!(reaction_type != ReactionType::Dislike, InstagramError::InvalidReactionType);
-    require!(reaction_type != ReactionType::Love, InstagramError::InvalidReactionType);
-    require!(reaction_type != ReactionType::Haha, InstagramError::InvalidReactionType);
-    require!(reaction_type != ReactionType::Wow, InstagramError::InvalidReactionType);
-    require!(reaction_type != ReactionType::Sad, InstagramError::InvalidReactionType);
-    require!(reaction_type != ReactionType::Angry, InstagramError::InvalidReactionType);
 
     let reactioner = &mut ctx.accounts.reactioner;
     let reaction = &mut ctx.accounts.reaction;
@@ -22,7 +13,6 @@ pub fn add_reaction(ctx: Context<AddReaction>, reaction_type: ReactionType) -> R
     reaction.post = post.key();
     reaction.reaction_by = reactioner.key();
     reaction.reaction_type = reaction_type.clone();
-    
 
     let now = Clock::get()?.unix_timestamp as u64;
     reaction.created_at = now;
@@ -51,7 +41,10 @@ pub struct AddReaction<'info> {
         init,
         payer = reactioner,
         space = 8 + Reaction::INIT_SPACE,
-        seeds = [b"reaction", post.key().as_ref(), reactioner.key().as_ref()],
+        seeds = [
+            b"reaction",
+            post.key().as_ref(),
+            reactioner.key().as_ref()],
         bump,
     )]
     pub reaction: Account<'info, Reaction>,

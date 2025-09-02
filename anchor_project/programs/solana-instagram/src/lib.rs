@@ -9,7 +9,7 @@ pub mod errors;
 pub mod states;
 pub mod instructions;
 
-declare_id!("3qY3eNJXZpvcz6RKZ6HToyeneEKwJxQH6sxaCkbwebrB");
+declare_id!("o7WMnMvBfhf21mXMeoi2yAdmfiCsEaKGZE3DHT1E1qF");
 
 #[program]
 pub mod solana_instagram {
@@ -27,6 +27,10 @@ pub mod solana_instagram {
         add_post(ctx, media_uri, content)
     }
 
+    pub fn delete_user_post(ctx: Context<DeletePost>) -> Result<()> {
+        delete_post(ctx)
+    }
+
     pub fn create_comment(ctx: Context<AddComment>, content: String) -> Result<()> {
         add_comment(ctx, content)
     }
@@ -37,10 +41,6 @@ pub mod solana_instagram {
 
     pub fn follow_user_profile(ctx: Context<FollowUser>) -> Result<()> {
         follow_user(ctx)
-    }
-
-    pub fn unfollow_user_profile(ctx: Context<UnfollowUser>) -> Result<()> {
-        unfollow_user(ctx)
     }
 
 }

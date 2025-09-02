@@ -1,5 +1,5 @@
 {
-  "address": "3qY3eNJXZpvcz6RKZ6HToyeneEKwJxQH6sxaCkbwebrB",
+  "address": "o7WMnMvBfhf21mXMeoi2yAdmfiCsEaKGZE3DHT1E1qF",
   "metadata": {
     "name": "solana_instagram",
     "version": "0.1.0",
@@ -154,6 +154,35 @@
       ]
     },
     {
+      "name": "delete_user_post",
+      "discriminator": [
+        178,
+        32,
+        186,
+        226,
+        33,
+        220,
+        83,
+        31
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "post",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "follow_user_profile",
       "discriminator": [
         128,
@@ -275,63 +304,6 @@
           "type": "string"
         }
       ]
-    },
-    {
-      "name": "unfollow_user_profile",
-      "discriminator": [
-        42,
-        193,
-        95,
-        142,
-        226,
-        144,
-        42,
-        125
-      ],
-      "accounts": [
-        {
-          "name": "follower",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "follow",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  102,
-                  111,
-                  108,
-                  108,
-                  111,
-                  119
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "follower"
-              },
-              {
-                "kind": "account",
-                "path": "following_profile.authority",
-                "account": "UserProfile"
-              }
-            ]
-          }
-        },
-        {
-          "name": "follower_profile",
-          "writable": true
-        },
-        {
-          "name": "following_profile",
-          "writable": true
-        }
-      ],
-      "args": []
     },
     {
       "name": "update_user_profile",
@@ -525,6 +497,11 @@
       "code": 6011,
       "name": "CannotFollowSelf",
       "msg": "Cannot follow self"
+    },
+    {
+      "code": 6012,
+      "name": "Unauthorized",
+      "msg": "Unauthorized"
     }
   ],
   "types": [
@@ -585,6 +562,10 @@
       "type": {
         "kind": "struct",
         "fields": [
+          {
+            "name": "profile",
+            "type": "pubkey"
+          },
           {
             "name": "creator",
             "type": "pubkey"

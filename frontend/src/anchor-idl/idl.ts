@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/solana_instagram.json`.
  */
 export type SolanaInstagram = {
-  "address": "3qY3eNJXZpvcz6RKZ6HToyeneEKwJxQH6sxaCkbwebrB",
+  "address": "o7WMnMvBfhf21mXMeoi2yAdmfiCsEaKGZE3DHT1E1qF",
   "metadata": {
     "name": "solanaInstagram",
     "version": "0.1.0",
@@ -160,6 +160,35 @@ export type SolanaInstagram = {
       ]
     },
     {
+      "name": "deleteUserPost",
+      "discriminator": [
+        178,
+        32,
+        186,
+        226,
+        33,
+        220,
+        83,
+        31
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "post",
+          "writable": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "followUserProfile",
       "discriminator": [
         128,
@@ -281,63 +310,6 @@ export type SolanaInstagram = {
           "type": "string"
         }
       ]
-    },
-    {
-      "name": "unfollowUserProfile",
-      "discriminator": [
-        42,
-        193,
-        95,
-        142,
-        226,
-        144,
-        42,
-        125
-      ],
-      "accounts": [
-        {
-          "name": "follower",
-          "writable": true,
-          "signer": true
-        },
-        {
-          "name": "follow",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  102,
-                  111,
-                  108,
-                  108,
-                  111,
-                  119
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "follower"
-              },
-              {
-                "kind": "account",
-                "path": "following_profile.authority",
-                "account": "userProfile"
-              }
-            ]
-          }
-        },
-        {
-          "name": "followerProfile",
-          "writable": true
-        },
-        {
-          "name": "followingProfile",
-          "writable": true
-        }
-      ],
-      "args": []
     },
     {
       "name": "updateUserProfile",
@@ -531,6 +503,11 @@ export type SolanaInstagram = {
       "code": 6011,
       "name": "cannotFollowSelf",
       "msg": "Cannot follow self"
+    },
+    {
+      "code": 6012,
+      "name": "unauthorized",
+      "msg": "unauthorized"
     }
   ],
   "types": [
@@ -591,6 +568,10 @@ export type SolanaInstagram = {
       "type": {
         "kind": "struct",
         "fields": [
+          {
+            "name": "profile",
+            "type": "pubkey"
+          },
           {
             "name": "creator",
             "type": "pubkey"

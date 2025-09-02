@@ -36,6 +36,7 @@ pub struct UserProfile {
 #[account]
 #[derive(InitSpace)]
 pub struct Post {
+    pub profile: Pubkey,
     pub creator: Pubkey,
     #[max_len(MAX_TEXT_LENGTH)]
     pub content: String,
